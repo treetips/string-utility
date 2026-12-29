@@ -6,6 +6,10 @@
 	"enabledManagers": ["mise", "npm", "github-actions"],
 	"platformAutomerge": false,
 	"labels": ["dependencies"],
+	"vulnerabilityAlerts": {
+		"automerge": true,
+		"labels": ["dependencies", "security"]
+	},
 	"packageRules": [
 		{
 			"description": "patch更新はCI通過後に自動マージする",
@@ -13,14 +17,9 @@
 			"automerge": true
 		},
 		{
-			"description": "脆弱性修正は自動マージする",
-			"matchUpdateTypes": ["vulnerability"],
-			"automerge": true,
-			"labels": ["dependencies", "security"]
-		},
-		{
-			"description": "GitHub Actionsの更新は自動マージする",
+			"description": "GitHub Actionsのpatch/minor/digest更新はCI通過後に自動マージする",
 			"matchManagers": ["github-actions"],
+			"matchUpdateTypes": ["patch", "minor", "digest"],
 			"automerge": true
 		}
 	]
