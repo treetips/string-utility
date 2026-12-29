@@ -66,6 +66,15 @@ function getThemeSnapshot(): Theme {
 	return saved && isTheme(saved) ? saved : "system";
 }
 
+const GA_MEASUREMENT_ID: string | undefined = import.meta.env
+	.VITE_GA_MEASUREMENT_ID;
+
+declare global {
+	interface Window {
+		gtag?: (...args: Array<unknown>) => void;
+	}
+}
+
 const THEME_SCRIPT =
 	'try{var t=localStorage.getItem("string-utility-theme")||"system";if(t!=="light"&&t!=="dark")t="system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.dataset.theme=t;if(d)r.classList.add("dark");r.style.colorScheme=t==="system"?"light dark":t;}catch(e){}';
 
@@ -95,7 +104,20 @@ export const Route = createRootRoute({
 				href: appCss,
 			},
 		],
-		scripts: [{ children: THEME_SCRIPT }],
+		scripts: [
+			{ children: THEME_SCRIPT },
+			...(GA_MEASUREMENT_ID
+				? [
+						{
+							src: `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`,
+							async: true,
+						},
+						{
+							children: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${GA_MEASUREMENT_ID}', { send_page_view: false });`,
+						},
+					]
+				: []),
+		],
 	}),
 	shellComponent: RootDocument,
 });
@@ -278,6 +300,14 @@ function SidebarNav({
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+	const pathname = useLocation({ select: (location) => location.pathname });
+	useEffect(() => {
+		window.gtag?.("event", "page_view", {
+			page_path: pathname,
+			page_location: `${window.location.origin}${pathname}`,
+		});
+	}, [pathname]);
+
 	const theme = useSyncExternalStore(
 		subscribeTheme,
 		getThemeSnapshot,
