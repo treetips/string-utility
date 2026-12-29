@@ -27,6 +27,7 @@ const config = defineConfig({
 			"**/src/styles.css",
 			"**/.agents/**",
 			"**/.opencode/**",
+			"**/tools/skillspector/**",
 		],
 	},
 	lint: {

@@ -1,3 +1,8 @@
+# サプライチェーン対策（pnpmのセキュリティ設定）
+minimumReleaseAge: 1440
+blockExoticSubdeps: true
+trustPolicy: no-downgrade
+trustPolicyIgnoreAfter: 4320
 allowBuilds:
   esbuild: true
   lightningcss: true
