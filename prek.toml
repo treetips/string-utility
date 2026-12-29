@@ -28,3 +28,14 @@ language = "script"
 entry = "tools/betterleaks.sh"
 args = ["git", "--pre-commit", "--redact", "--staged", "--verbose"]
 pass_filenames = false
+
+# スキル（.opencode/skills と skills-lock.json）が変更されたcommitのときだけ、
+# SkillSpector で安全性をチェックする（ベースライン外の新規所見があれば失敗）。
+[[repos.hooks]]
+id = "skillspector"
+name = "SkillSpector"
+description = "スキルに新規の所見が無いかチェックする"
+language = "script"
+entry = "scripts/check-skills.sh"
+pass_filenames = false
+files = '^(\.opencode/skills/|skills-lock\.json$|tools/skillspector/|tools/skillspector\.sh$|scripts/check-skills\.sh$)'

@@ -12,3 +12,5 @@ brew "betterleaks"
 brew "jq"
 # Development tools version manager（Node.js LTS / pnpm は mise.toml で管理）
 brew "mise"
+# Security scanner for AI agent skills (CIの pipx 固定版 2.14.0 と同一版に揃える。ラッパーが版を検証)
+brew "skillspector"
