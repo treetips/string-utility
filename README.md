@@ -32,7 +32,7 @@ pnpm run build
 
 ## デプロイ
 
-GitHub Actions経由でデプロイします。PRを作成するとプレビューがデプロイされ（URLはPRにコメントされます）、`main` へのマージで本番へデプロイされます。必要なSecretsの設定は [デプロイとドメイン移行](./docs/design/deploy.md) を参照してください。
+GitHub Actions経由でデプロイします。PRを作成するとプレビューがデプロイされます（`workers.dev` URLは公開しません）。`main` へのマージで本番へデプロイされます。必要なSecretsの設定は [デプロイとドメイン移行](./docs/design/deploy.md) を参照してください。
 
 ローカルからは次でもデプロイできます（初回は `pnpm dlx cf auth login` でログインしてください）。
 

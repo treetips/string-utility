@@ -3,13 +3,14 @@
 ## 現在の構成
 
 - アプリはCloudflare Workers（`string-utility`）で配信します。
+- `workers.dev` URL（本番・プレビュー）は公開せず、カスタムドメインでのみ配信します（`cloudflare.config.ts` の `workersDev: false` / `previewUrls: false`）。
 - ドメインはCloudflare Registrarで管理します。
 - デプロイはGitHub Actions（`deploy.yml`）から行います。ローカルから `pnpm run deploy` でも行えます（ビルド後、`cf deploy --prebuilt` を実行します）。
 - 初回だけ `pnpm dlx cf auth login` でCloudflareにログインします。
 
 ## GitHub Actions経由のデプロイ
 
-- PRを作成するとプレビューをデプロイし、URLをPRにコメントします。
+- PRを作成するとプレビューをデプロイします。`workers.dev` のプレビューURLは公開しないため、URLはPRにコメントされません。
 - PRをマージして `main` へpushされると本番へデプロイします。
 - 検査は `ci.yml`（lint・型チェック・テスト・ビルド）と `markdown.yml`（rumdl）で行います。
 - Googleアナリティクスは本番ビルドでのみ有効化します（`VITE_GA_MEASUREMENT_ID` を設定したビルド。プレビューとローカルでは計測しません）。
