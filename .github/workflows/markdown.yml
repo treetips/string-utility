@@ -24,14 +24,14 @@ jobs:
       # バージョンを固定してローカルとCIで検査結果が変わらないようにする。
       # PRのFiles changedタブに違反箇所をアノテーション表示する。
       - name: Lint Markdown
-        uses: rvben/rumdl@fd5cb6dbca46cf91637c55567dbda6bfcdc20b06 # v0
+        uses: rvben/rumdl@7e40e5dabfc90d937bedcbe71a6958399c35779f # v0
         with:
           version: "0.4.4"
           report-type: annotations
 
       # フォーマット崩れ（`rumdl fmt` で変わる差分の有無）も検査する。
       - name: Check formatting
-        uses: rvben/rumdl@fd5cb6dbca46cf91637c55567dbda6bfcdc20b06 # v0
+        uses: rvben/rumdl@7e40e5dabfc90d937bedcbe71a6958399c35779f # v0
         with:
           version: "0.4.4"
           command: fmt-check
