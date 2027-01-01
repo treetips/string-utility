@@ -15,7 +15,6 @@ concurrency:
 
 permissions:
   contents: read
-  pull-requests: write
 
 jobs:
   preview:
@@ -25,7 +24,6 @@ jobs:
     timeout-minutes: 15
     environment:
       name: preview
-      url: ${{ steps.deploy.outputs.url }}
 
     steps:
       - name: Checkout repository
@@ -55,57 +53,13 @@ jobs:
       - name: Build
         run: mise exec -- pnpm run build
 
+      # workers.dev のプレビューURLは公開しない（PRコメント・ログにも出さない）。
       - name: Deploy preview
-        id: deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          mise exec -- pnpm exec cf previews deploy --prebuilt --preview-name "pr-${{ github.event.pull_request.number }}" 2>&1 | tee cf-output.txt
-          URL="$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev[^[:space:]")]*' cf-output.txt | head -n 1 || true)"
-          if [ -z "$URL" ]; then
-            URL="$(grep -oE 'https://[^[:space:")]+' cf-output.txt | grep -v 'developers\.cloudflare\.com' | head -n 1 || true)"
-          fi
-          echo "url=$URL" >> "$GITHUB_OUTPUT"
-          if [ -n "$URL" ]; then
-            {
-              echo "### Preview deployment"
-              echo ""
-              echo "$URL"
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-      - name: Comment preview URL on PR
-        if: steps.deploy.outputs.url != ''
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
-        env:
-          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
-        with:
-          script: |
-            const url = process.env.PREVIEW_URL;
-            const marker = '<!-- string-utility-preview -->';
-            const body = `${marker}\n### Preview deployment\n\n${url}`;
-            const { data: comments } = await github.rest.issues.listComments({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.payload.pull_request.number,
-            });
-            const existing = comments.find((c) => c.body && c.body.includes(marker));
-            if (existing) {
-              await github.rest.issues.updateComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                comment_id: existing.id,
-                body,
-              });
-            } else {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: context.payload.pull_request.number,
-                body,
-              });
-            }
+          mise exec -- pnpm exec cf previews deploy --prebuilt --preview-name "pr-${{ github.event.pull_request.number }}" 2>&1 | sed -E 's#https://[A-Za-z0-9.-]+\.workers\.dev[^[:space:]")]*#(workers.dev URLは非公開)#g'
 
   production:
     name: Deploy Production
